@@ -1,0 +1,6 @@
+{
+  "name": "Trip Mate",
+  "description": "AI-powered trip planner with recommendations, budget tracking, offline maps, nearby hotels, and voice/chat assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

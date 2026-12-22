@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and app preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "email": { "type": "string", "description": "Optional owner-only email address." },
+        "photoUrl": { "type": "string", "description": "Optional Google profile photo URL." },
+        "preferredCurrency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "AED", "SGD", "JPY", "THB"],
+          "description": "Default currency for budgets and hotel estimates."
+        },
+        "themeMode": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "App appearance preference."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "displayName", "preferredCurrency", "themeMode", "createdAt", "updatedAt"]
+    },
+    "Trip": {
+      "title": "Trip",
+      "description": "A user-owned travel trip plan.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Trip title." },
+        "destination": { "type": "string", "description": "Destination city or region." },
+        "centerLat": { "type": "number", "description": "Destination latitude." },
+        "centerLng": { "type": "number", "description": "Destination longitude." },
+        "startDate": { "type": "string", "description": "Display start date label." },
+        "endDate": { "type": "string", "description": "Display end date label." },
+        "travelersCount": { "type": "integer", "description": "Number of travelers." },
+        "totalBudget": { "type": "number", "description": "Planned total budget in trip currency." },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "AED", "SGD", "JPY", "THB"],
+          "description": "Currency code for trip budget."
+        },
+        "coverTheme": {
+          "type": "string",
+          "enum": ["COAST", "HERITAGE", "MOUNTAIN"],
+          "description": "Bundled visual banner theme."
+        },
+        "activeFlag": { "type": "boolean", "description": "Whether this trip is currently featured as active." },
+        "summary": { "type": "string", "description": "Optional short trip overview." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "destination",
+        "centerLat",
+        "centerLng",
+        "startDate",
+        "endDate",
+        "travelersCount",
+        "totalBudget",
+        "currency",
+        "coverTheme",
+        "activeFlag",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ItineraryStop": {
+      "title": "ItineraryStop",
+      "description": "A scheduled stop within a trip itinerary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Denormalized owner UID." },
+        "tripId": { "type": "string", "description": "Parent trip document ID." },
+        "dayNumber": { "type": "integer", "description": "1-based trip day index." },
+        "orderIndex": { "type": "integer", "description": "Sort position within the day." },
+        "title": { "type": "string", "description": "Stop name." },
+        "category": {
+          "type": "string",
+          "enum": ["ATTRACTION", "FOOD", "STAY", "TRANSIT", "ACTIVITY"],
+          "description": "Category of stop."
+        },
+        "timeSlot": { "type": "string", "description": "Time slot label." },
+        "notes": { "type": "string", "description": "Optional traveler notes." },
+        "estimatedCost": { "type": "number", "description": "Estimated cost in trip currency." },
+        "latitude": { "type": "number", "description": "Pin latitude." },
+        "longitude": { "type": "number", "description": "Pin longitude." },
+        "completed": { "type": "boolean", "description": "Whether stop has been visited." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "tripId",
+        "dayNumber",
+        "orderIndex",
+        "title",
+        "category",
+        "timeSlot",
+        "estimatedCost",
+        "latitude",
+        "longitude",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BudgetExpense": {
+      "title": "BudgetExpense",
+      "description": "An expense logged against a trip budget.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Denormalized owner UID." },
+        "tripId": { "type": "string", "description": "Parent trip document ID." },
+        "title": { "type": "string", "description": "Expense description." },
+        "category": {
+          "type": "string",
+          "enum": ["STAY", "FOOD", "TRANSPORT", "ACTIVITIES", "SHOPPING", "OTHER"],
+          "description": "Budget category."
+        },
+        "amount": { "type": "number", "description": "Expense amount." },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP", "AED", "SGD", "JPY", "THB"],
+          "description": "Expense currency code."
+        },
+        "dateLabel": { "type": "string", "description": "Date label." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "tripId", "title", "category", "amount", "currency", "dateLabel", "createdAt", "updatedAt"]
+    },
+    "SavedPlace": {
+      "title": "SavedPlace",
+      "description": "A bookmarked destination or attraction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "name": { "type": "string", "description": "Place name." },
+        "city": { "type": "string", "description": "City or region." },
+        "category": {
+          "type": "string",
+          "enum": ["ATTRACTION", "FOOD", "STAY", "ACTIVITY", "NATURE", "HERITAGE"],
+          "description": "Place category."
+        },
+        "rating": { "type": "number", "description": "Rating from 0 to 5." },
+        "description": { "type": "string", "description": "Short description." },
+        "estimatedCostInr": { "type": "number", "description": "Estimated visit cost in INR." },
+        "latitude": { "type": "number", "description": "Latitude." },
+        "longitude": { "type": "number", "description": "Longitude." },
+        "coverTheme": {
+          "type": "string",
+          "enum": ["COAST", "HERITAGE", "MOUNTAIN"],
+          "description": "Bundled visual theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "city",
+        "category",
+        "rating",
+        "description",
+        "estimatedCostInr",
+        "latitude",
+        "longitude",
+        "coverTheme",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "A user or assistant message in Trip Mate chat history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "role": { "type": "string", "enum": ["user", "model"], "description": "Sender role." },
+        "text": { "type": "string", "description": "Message body." },
+        "suggestedPlanTitle": { "type": "string", "description": "Optional generated itinerary title." },
+        "savedTripId": { "type": "string", "description": "Optional saved trip reference." },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "role", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user profile and preferences."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/Trip" },
+      "description": "User-owned trip documents."
+    },
+    "/users/{userId}/trips/{tripId}/stops/{stopId}": {
+      "schema": { "$ref": "#/entities/ItineraryStop" },
+      "description": "Itinerary stops belonging to a user trip."
+    },
+    "/users/{userId}/trips/{tripId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/BudgetExpense" },
+      "description": "Budget expenses belonging to a user trip."
+    },
+    "/users/{userId}/saved_places/{placeId}": {
+      "schema": { "$ref": "#/entities/SavedPlace" },
+      "description": "User bookmarked places and picks."
+    },
+    "/users/{userId}/chat_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "User chat conversation with Trip Mate assistant."
+    }
+  }
+}

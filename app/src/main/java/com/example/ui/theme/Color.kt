@@ -1,0 +1,70 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Modern Explorer: Ocean Blue & Coral Palette (Light)
+val OceanPrimaryLight = Color(0xFF0B4F6C)
+val OnOceanPrimaryLight = Color(0xFFFFFFFF)
+val OceanPrimaryContainerLight = Color(0xFFCDE9F5)
+val OnOceanPrimaryContainerLight = Color(0xFF032A3C)
+
+val CoralSecondaryLight = Color(0xFFF26B5B)
+val OnCoralSecondaryLight = Color(0xFFFFFFFF)
+val CoralSecondaryContainerLight = Color(0xFFFFDFDA)
+val OnCoralSecondaryContainerLight = Color(0xFF4A1109)
+
+val LagoonTertiaryLight = Color(0xFF1D8A99)
+val OnLagoonTertiaryLight = Color(0xFFFFFFFF)
+val LagoonTertiaryContainerLight = Color(0xFFC7EEF3)
+val OnLagoonTertiaryContainerLight = Color(0xFF043036)
+
+val BackgroundLight = Color(0xFFF4F8FA)
+val OnBackgroundLight = Color(0xFF0F2027)
+val SurfaceLight = Color(0xFFFFFFFF)
+val OnSurfaceLight = Color(0xFF0F2027)
+val SurfaceVariantLight = Color(0xFFE3EEF2)
+val OnSurfaceVariantLight = Color(0xFF3E5660)
+val SurfaceContainerLowLight = Color(0xFFECF3F6)
+val SurfaceContainerHighLight = Color(0xFFE0ECF1)
+val OutlineLight = Color(0xFF6B848E)
+val OutlineVariantLight = Color(0xFFC5D6DC)
+
+// Modern Explorer: Ocean Blue & Coral Palette (Dark)
+val OceanPrimaryDark = Color(0xFF5EC2E6)
+val OnOceanPrimaryDark = Color(0xFF042D3E)
+val OceanPrimaryContainerDark = Color(0xFF0D465E)
+val OnOceanPrimaryContainerDark = Color(0xFFCDEEFF)
+
+val CoralSecondaryDark = Color(0xFFFF8A7A)
+val OnCoralSecondaryDark = Color(0xFF4E140B)
+val CoralSecondaryContainerDark = Color(0xFF71281E)
+val OnCoralSecondaryContainerDark = Color(0xFFFFDAD4)
+
+val LagoonTertiaryDark = Color(0xFF6FD3DF)
+val OnLagoonTertiaryDark = Color(0xFF043238)
+val LagoonTertiaryContainerDark = Color(0xFF0F4D56)
+val OnLagoonTertiaryContainerDark = Color(0xFFC2F3F9)
+
+val BackgroundDark = Color(0xFF08141B)
+val OnBackgroundDark = Color(0xFFE6F1F5)
+val SurfaceDark = Color(0xFF10222C)
+val OnSurfaceDark = Color(0xFFE6F1F5)
+val SurfaceVariantDark = Color(0xFF1B3340)
+val OnSurfaceVariantDark = Color(0xFFA7C1CC)
+val SurfaceContainerLowDark = Color(0xFF0C1B23)
+val SurfaceContainerHighDark = Color(0xFF172D39)
+val OutlineDark = Color(0xFF4D6A77)
+val OutlineVariantDark = Color(0xFF233D4A)
+
+// Semantic category & budget accents
+val ErrorRed = Color(0xFFBA1A1A)
+val ErrorRedDark = Color(0xFFFFB4AB)
+val CategoryStay = Color(0xFF0B4F6C)
+val CategoryFood = Color(0xFFF26B5B)
+val CategoryTransport = Color(0xFF1D8A99)
+val CategoryActivities = Color(0xFF3E8E7E)
+val CategoryShopping = Color(0xFFD97706)
+val CategoryOther = Color(0xFF5C6F7E)
+val PositiveTeal = Color(0xFF15806E)
+val AmberHighlight = Color(0xFFF59E0B)
+val BrandLogoBg = Color(0xFF0D506D)

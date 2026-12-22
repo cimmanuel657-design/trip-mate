@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-tripmate-4060fa54-25b6-4bb6-aef5-92b006f15bfa</string>
+    <string name="recaptcha_site_key" translatable="false">6LddTE4uAAAAAMbtTJgDQMLUYssf9EH8b2d4XWvc</string>
+</resources>

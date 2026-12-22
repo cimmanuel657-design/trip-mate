@@ -1,0 +1,250 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCurrency(code) {
+      return code in ['INR', 'USD', 'EUR', 'GBP', 'AED', 'SGD', 'JPY', 'THB'];
+    }
+
+    function isValidThemeMode(mode) {
+      return mode in ['SYSTEM', 'LIGHT', 'DARK'];
+    }
+
+    function isValidCoverTheme(theme) {
+      return theme in ['COAST', 'HERITAGE', 'MOUNTAIN'];
+    }
+
+    function isValidLatLng(lat, lng) {
+      return (lat is int || lat is float) && lat >= -90 && lat <= 90 &&
+             (lng is int || lng is float) && lng >= -180 && lng <= 180;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 150)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidCurrency(data.preferredCurrency) &&
+             isValidThemeMode(data.themeMode) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTrip(data, userId) {
+      return data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 100 &&
+             isValidLatLng(data.centerLat, data.centerLng) &&
+             data.startDate is string && data.startDate.size() >= 1 && data.startDate.size() <= 30 &&
+             data.endDate is string && data.endDate.size() >= 1 && data.endDate.size() <= 30 &&
+             data.travelersCount is int && data.travelersCount >= 1 && data.travelersCount <= 50 &&
+             (data.totalBudget is int || data.totalBudget is float) && data.totalBudget >= 0 && data.totalBudget <= 100000000 &&
+             isValidCurrency(data.currency) &&
+             isValidCoverTheme(data.coverTheme) &&
+             data.activeFlag is bool &&
+             (!('summary' in data) || (data.summary is string && data.summary.size() <= 500)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStop(data, userId, tripId) {
+      return data.userId == userId &&
+             data.tripId == tripId &&
+             data.dayNumber is int && data.dayNumber >= 1 && data.dayNumber <= 60 &&
+             data.orderIndex is int && data.orderIndex >= 0 && data.orderIndex <= 500 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.category in ['ATTRACTION', 'FOOD', 'STAY', 'TRANSIT', 'ACTIVITY'] &&
+             data.timeSlot is string && data.timeSlot.size() <= 40 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 600)) &&
+             (data.estimatedCost is int || data.estimatedCost is float) && data.estimatedCost >= 0 && data.estimatedCost <= 10000000 &&
+             isValidLatLng(data.latitude, data.longitude) &&
+             data.completed is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidExpense(data, userId, tripId) {
+      return data.userId == userId &&
+             data.tripId == tripId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.category in ['STAY', 'FOOD', 'TRANSPORT', 'ACTIVITIES', 'SHOPPING', 'OTHER'] &&
+             (data.amount is int || data.amount is float) && data.amount >= 0 && data.amount <= 100000000 &&
+             isValidCurrency(data.currency) &&
+             data.dateLabel is string && data.dateLabel.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSavedPlace(data, userId) {
+      return data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 80 &&
+             data.category in ['ATTRACTION', 'FOOD', 'STAY', 'ACTIVITY', 'NATURE', 'HERITAGE'] &&
+             (data.rating is int || data.rating is float) && data.rating >= 0 && data.rating <= 5 &&
+             data.description is string && data.description.size() <= 500 &&
+             (data.estimatedCostInr is int || data.estimatedCostInr is float) && data.estimatedCostInr >= 0 && data.estimatedCostInr <= 10000000 &&
+             isValidLatLng(data.latitude, data.longitude) &&
+             isValidCoverTheme(data.coverTheme) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.userId == userId &&
+             data.role in ['user', 'model'] &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 12000 &&
+             (!('suggestedPlanTitle' in data) || (data.suggestedPlanTitle is string && data.suggestedPlanTitle.size() <= 120)) &&
+             (!('savedTripId' in data) || (data.savedTripId is string && data.savedTripId.size() <= 128)) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredCurrency', 'themeMode', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'photoUrl', 'preferredCurrency', 'themeMode', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoUrl', 'preferredCurrency', 'themeMode', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /trips/{tripId} {
+        allow get: if isOwner(userId) && isValidId(tripId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'destination', 'centerLat', 'centerLng', 'startDate', 'endDate', 'travelersCount', 'totalBudget', 'currency', 'coverTheme', 'activeFlag', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'destination', 'centerLat', 'centerLng', 'startDate', 'endDate', 'travelersCount', 'totalBudget', 'currency', 'coverTheme', 'activeFlag', 'summary', 'createdAt', 'updatedAt']) &&
+                         isValidTrip(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         isValidTrip(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'destination', 'centerLat', 'centerLng', 'startDate', 'endDate', 'travelersCount', 'totalBudget', 'currency', 'coverTheme', 'activeFlag', 'summary', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(tripId);
+
+        match /stops/{stopId} {
+          allow get: if isOwner(userId) && isValidId(tripId) && isValidId(stopId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(stopId) &&
+                           incoming().keys().hasAll(['userId', 'tripId', 'dayNumber', 'orderIndex', 'title', 'category', 'timeSlot', 'estimatedCost', 'latitude', 'longitude', 'completed', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'tripId', 'dayNumber', 'orderIndex', 'title', 'category', 'timeSlot', 'notes', 'estimatedCost', 'latitude', 'longitude', 'completed', 'createdAt', 'updatedAt']) &&
+                           isValidStop(incoming(), userId, tripId);
+
+          allow update: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(stopId) &&
+                           isValidStop(incoming(), userId, tripId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().tripId == existing().tripId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['dayNumber', 'orderIndex', 'title', 'category', 'timeSlot', 'notes', 'estimatedCost', 'latitude', 'longitude', 'completed', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(tripId) && isValidId(stopId);
+        }
+
+        match /expenses/{expenseId} {
+          allow get: if isOwner(userId) && isValidId(tripId) && isValidId(expenseId);
+          allow list: if isOwner(userId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(expenseId) &&
+                           incoming().keys().hasAll(['userId', 'tripId', 'title', 'category', 'amount', 'currency', 'dateLabel', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'tripId', 'title', 'category', 'amount', 'currency', 'dateLabel', 'createdAt', 'updatedAt']) &&
+                           isValidExpense(incoming(), userId, tripId);
+
+          allow update: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(expenseId) &&
+                           isValidExpense(incoming(), userId, tripId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().tripId == existing().tripId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'amount', 'currency', 'dateLabel', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(tripId) && isValidId(expenseId);
+        }
+      }
+
+      match /saved_places/{placeId} {
+        allow get: if isOwner(userId) && isValidId(placeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(placeId) &&
+                         incoming().keys().hasAll(['userId', 'name', 'city', 'category', 'rating', 'description', 'estimatedCostInr', 'latitude', 'longitude', 'coverTheme', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'name', 'city', 'category', 'rating', 'description', 'estimatedCostInr', 'latitude', 'longitude', 'coverTheme', 'createdAt']) &&
+                         isValidSavedPlace(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(placeId);
+      }
+
+      match /chat_messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll(['userId', 'role', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'role', 'text', 'suggestedPlanTitle', 'savedTripId', 'createdAt']) &&
+                         isValidChatMessage(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidChatMessage(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().role == existing().role &&
+                         incoming().text == existing().text &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['savedTripId']);
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}
