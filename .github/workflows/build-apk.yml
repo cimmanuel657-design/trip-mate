@@ -7,46 +7,46 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Download project
+      # 1. Checkout source code
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Setup Java
+      # 2. Setup Java 17
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # 3. Setup Gradle
+      # 3. Setup compatible Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '9.9.4'
 
       # 4. Setup Android SDK
-      
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: ''
 
-      - name: Install Android SDK packages
+      # 5. Install Android SDK packages
+      - name: Install SDK Packages
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+          sdkmanager --install "platform-tools" "platforms;android-37" "build-tools;36.0.0"
 
-
-      # 5. Build APK
+      # 6. Build debug APK
       - name: Build Trip Mate APK
-        run: gradle assembleDebug
+        run: gradle --no-daemon assembleDebug
 
-      # 6. Upload APK
+      # 7. Upload APK
       - name: Upload Trip Mate APK
         uses: actions/upload-artifact@v4
         with:
