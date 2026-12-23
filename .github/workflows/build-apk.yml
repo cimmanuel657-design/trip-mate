@@ -31,13 +31,16 @@ jobs:
           gradle-version: '8.9'
 
       # 4. Setup Android SDK
+      
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
+          packages: ''
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0"
+
 
       # 5. Build APK
       - name: Build Trip Mate APK
