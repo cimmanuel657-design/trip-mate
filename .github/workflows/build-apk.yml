@@ -16,41 +16,68 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      # 2. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # Explicitly avoid the obsolete "tools" package
+      # 3. Setup Android SDK
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: 'platform-tools'
           accept-licenses: true
 
+      # 4. Install Android SDK 36
       - name: Install Android Platform
         run: |
-          sdkmanager --install "platforms;android-36"
+          sdkmanager --install \
+            "platforms;android-36" \
+            "build-tools;36.0.0"
           sdkmanager --list_installed
 
+      # 5. Setup Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.3.1'
 
+      # 6. Generate missing debug keystore
+      - name: Generate Debug Keystore
+        run: |
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair \
+              -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      # 7. Verify Android project
       - name: Verify Android Project
         run: |
           echo "Checking project..."
           ls -la
           ls -la app
+          test -f debug.keystore
 
+      # 8. Build APK
       - name: Build Trip Mate APK
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon clean assembleDebug
 
+      # 9. Upload APK
       - name: Upload Trip Mate APK
         uses: actions/upload-artifact@v4
         with:
